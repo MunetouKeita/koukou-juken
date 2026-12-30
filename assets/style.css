@@ -1,0 +1,51 @@
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#10181f);--ink:light-dark(#16212b,#e8eef3);--sub:light-dark(#52616e,#a5b4c0);
+--main:light-dark(#005f99,#0a4f7c);--link:light-dark(#005f99,#7cc4f2);--soft:light-dark(#e7f2f9,#1a2a37);
+--line:light-dark(#c3d0da,#385064);--ok:light-dark(#0b6b3a,#7fd6a3);--ng:light-dark(#b8321b,#ff9d88);
+--okbg:light-dark(#e3f4ea,#14352a);--ngbg:light-dark(#fdebe7,#40211b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding-inline:16px}
+.top{background:var(--main)}.top a{display:inline-flex;align-items:center;min-height:48px;color:#fff;font-weight:700;text-decoration:none}
+a{color:var(--link)}main{padding-block:24px 48px}footer{padding-block:16px 96px;font-size:14px}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px}h2{font-size:20px;line-height:1.4;margin:36px 0 8px}h3{font-size:17px;margin:24px 0 4px}
+p{margin:8px 0}.sub{color:var(--sub);font-size:14px}
+button,input,textarea,.btn{font:inherit;color:inherit}
+button,.btn{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+.pri{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+button:disabled{cursor:default}:focus-visible{outline:3px solid #e2492f;outline-offset:2px}
+input,textarea{font-size:16px;width:100%;min-height:44px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none;margin:3px 0 0}
+.days{background:var(--soft);border-radius:12px;padding:16px;margin:16px 0}.days b{font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}
+.days label{display:block;font-size:14px;margin-top:8px}.days input{max-width:200px;display:block}
+.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.list a{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:60px;padding:10px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.list strong{display:block}.list small{display:block;color:var(--sub);font-size:14px;line-height:1.5}.list .st{flex:none;font-size:14px;color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.text{font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;font-size:19px;line-height:2.3}
+.text p{margin:0;text-indent:1em}
+.tate{writing-mode:vertical-rl;height:min(62vh,520px);width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;padding:12px 8px;border:1px solid var(--line);border-radius:8px}
+.tate p{text-indent:1em}
+.yoko{padding:12px;border:1px solid var(--line);border-radius:8px}
+rt{font-size:.5em}
+.u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:#e2492f}
+.tate .u{text-underline-position:right}
+.u sup,.tag{font-size:.6em;font-family:system-ui,sans-serif;font-weight:700;vertical-align:baseline;text-combine-upright:all;color:var(--ng)}
+.kaeri{font-size:.72em;vertical-align:-.35em;color:var(--ng);font-weight:700;margin-inline:1px}
+.notes{margin:12px 0;padding:0;list-style:none;font-size:15px}.notes li{padding:3px 0}
+.q{border-top:1px solid var(--line);padding:20px 0}.q h3{margin:0 0 4px}
+.ch{display:grid;gap:8px;margin:12px 0}
+.ch button{display:flex;gap:10px;text-align:left;width:100%;line-height:1.6;padding:10px 12px}.ch b{flex:none}
+.ch .good{border:2px solid var(--ok);background:var(--okbg)}.ch .bad{border:2px solid var(--ng);background:var(--ngbg)}
+.res{border-radius:8px;padding:12px 14px;margin:12px 0;background:var(--soft)}
+.res.ok{background:var(--okbg)}.res.ng{background:var(--ngbg)}.res strong{display:block}
+.res.ok>strong{color:var(--ok)}.res.ng>strong{color:var(--ng)}
+.chk{display:flex;gap:10px;padding:6px 0;align-items:flex-start}
+.cnt{font-size:14px;color:var(--sub);text-align:right}
+.see{position:fixed;right:16px;bottom:max(16px,env(safe-area-inset-bottom));box-shadow:0 2px 10px #0005;z-index:2}
+dialog{width:min(760px,100vw);max-width:100vw;max-height:88dvh;margin:auto auto 0;border:0;border-radius:16px 16px 0 0;background:var(--bg);color:inherit;padding:12px 16px 24px}
+dialog::backdrop{background:#0008}
+.score{background:var(--soft);border-radius:12px;padding:16px;margin-top:20px}
+.score b{font-size:28px}
+.prose li{margin:6px 0}

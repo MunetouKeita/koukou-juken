@@ -1,0 +1,66 @@
+{
+ "title": "国語",
+ "summary": "古文・漢文",
+ "sections": [
+  {
+   "title": "古文・漢文 基礎ドリル",
+   "note": "1回5分。まずここで取りこぼしをなくす。",
+   "sets": [
+    {
+     "id": "kokugo/koten/drill/kana",
+     "title": "仮名遣い",
+     "note": "読みを現代の書き方に直す",
+     "count": 15
+    },
+    {
+     "id": "kokugo/koten/drill/kogo",
+     "title": "重要な古語",
+     "note": "現代と意味がちがう語",
+     "count": 15
+    },
+    {
+     "id": "kokugo/koten/drill/kakari",
+     "title": "係り結びと文法",
+     "note": "助詞と文末の関係",
+     "count": 12
+    },
+    {
+     "id": "kokugo/koten/drill/bungakushi",
+     "title": "文学史",
+     "note": "作品・作者・時代",
+     "count": 12
+    },
+    {
+     "id": "kokugo/koten/drill/kanbun",
+     "title": "漢文の基本",
+     "note": "返り点・書き下し・故事成語",
+     "count": 12
+    }
+   ]
+  },
+  {
+   "title": "古文 実戦(選択問題が中心)",
+   "note": "仮名遣い・語句・主語・係り結び・短い記述・文学史をまとめて練習。",
+   "sets": [
+    {
+     "id": "kokugo/koten/shiritsu/01",
+     "title": "祭り見物の車",
+     "note": "『十訓抄』 有力者の気づかい",
+     "count": 10
+    },
+    {
+     "id": "kokugo/koten/shiritsu/02",
+     "title": "谷へ飛びおりた男",
+     "note": "『今昔物語集』 絶体絶命からの脱出",
+     "count": 10
+    },
+    {
+     "id": "kokugo/koten/shiritsu/03",
+     "title": "あがり症の笛の名人",
+     "note": "『十訓抄』 帝の作戦と思わぬ結末",
+     "count": 10
+    }
+   ]
+  }
+ ]
+}
