@@ -3,62 +3,337 @@
  "summary": "古文・漢文",
  "sections": [
   {
-   "title": "古文・漢文 基礎ドリル",
-   "note": "1回5分。まずここで取りこぼしをなくす。",
+   "title": "まとめノート",
+   "note": "読み方や書き方を忘れたら、ここに戻る。",
    "sets": [
     {
-     "id": "kokugo/koten/drill/kana",
-     "title": "仮名遣い",
-     "note": "読みを現代の書き方に直す",
-     "count": 15
+     "id": "kokugo/note/yomikata",
+     "title": "古文の読み方",
+     "note": "主語・指示語・古語の見つけ方",
+     "count": 1
     },
     {
-     "id": "kokugo/koten/drill/kogo",
-     "title": "重要な古語",
-     "note": "現代と意味がちがう語",
-     "count": 15
+     "id": "kokugo/note/kana",
+     "title": "仮名遣いのルール",
+     "note": "5つのルールと例",
+     "count": 1
     },
     {
-     "id": "kokugo/koten/drill/kakari",
-     "title": "係り結びと文法",
-     "note": "助詞と文末の関係",
-     "count": 12
+     "id": "kokugo/note/kanbun",
+     "title": "漢文の読み方",
+     "note": "返り点・書き下し・漢詩",
+     "count": 1
     },
     {
-     "id": "kokugo/koten/drill/bungakushi",
-     "title": "文学史",
-     "note": "作品・作者・時代",
-     "count": 12
-    },
-    {
-     "id": "kokugo/koten/drill/kanbun",
-     "title": "漢文の基本",
-     "note": "返り点・書き下し・故事成語",
-     "count": 12
+     "id": "kokugo/note/kijutsu",
+     "title": "記述の書き方",
+     "note": "字数・文末・書く順番",
+     "count": 1
     }
    ]
   },
   {
-   "title": "古文 実戦(選択問題が中心)",
-   "note": "仮名遣い・語句・主語・係り結び・短い記述・文学史をまとめて練習。",
+   "title": "共通ドリル(どの試験にも出る)",
+   "note": "仮名遣い・古語・文法・文学史。",
    "sets": [
     {
-     "id": "kokugo/koten/shiritsu/01",
+     "id": "kokugo/common/kana",
+     "title": "仮名遣い1 基本のルール",
+     "note": "は行・ゐゑを・ぢづ・くわ",
+     "count": 25
+    },
+    {
+     "id": "kokugo/common/kana2",
+     "title": "仮名遣い2 のばす音と複合",
+     "note": "au・iu・eu・ouの変化",
+     "count": 24
+    },
+    {
+     "id": "kokugo/common/kogo",
+     "title": "重要な古語1 例文で覚える",
+     "note": "有名な文章の中での意味",
+     "count": 16
+    },
+    {
+     "id": "kokugo/common/kogo2",
+     "title": "重要な古語2 一問一答",
+     "note": "入試に出やすい単語",
+     "count": 50
+    },
+    {
+     "id": "kokugo/common/kakari",
+     "title": "係り結びと助詞",
+     "note": "文末の形・助詞のはたらき",
+     "count": 21
+    },
+    {
+     "id": "kokugo/common/jodoshi",
+     "title": "助動詞",
+     "note": "文末の一語で意味が変わる",
+     "count": 18
+    },
+    {
+     "id": "kokugo/common/keigo",
+     "title": "敬語",
+     "note": "動作の主を見つける手がかり",
+     "count": 18
+    },
+    {
+     "id": "kokugo/common/bungakushi",
+     "title": "文学史",
+     "note": "作品・作者・時代・種類",
+     "count": 27
+    },
+    {
+     "id": "kokugo/common/joshiki",
+     "title": "古典の常識",
+     "note": "月の名前・時刻・方角・季節",
+     "count": 23
+    }
+   ]
+  },
+  {
+   "title": "私立A 古文",
+   "note": "選択問題が中心。仮名遣い・語句・主語・係り結び・短い記述・文学史。",
+   "exam": "a",
+   "sets": [
+    {
+     "id": "kokugo/a/01",
      "title": "祭り見物の車",
      "note": "『十訓抄』 有力者の気づかい",
      "count": 10
     },
     {
-     "id": "kokugo/koten/shiritsu/02",
+     "id": "kokugo/a/02",
      "title": "谷へ飛びおりた男",
      "note": "『今昔物語集』 絶体絶命からの脱出",
      "count": 10
     },
     {
-     "id": "kokugo/koten/shiritsu/03",
+     "id": "kokugo/a/03",
      "title": "あがり症の笛の名人",
      "note": "『十訓抄』 帝の作戦と思わぬ結末",
      "count": 10
+    },
+    {
+     "id": "kokugo/a/04",
+     "title": "児のそら寝",
+     "note": "『宇治拾遺物語』 寝たふりの失敗",
+     "count": 10
+    },
+    {
+     "id": "kokugo/a/05",
+     "title": "大江山の歌",
+     "note": "『十訓抄』 その場でよんだ見事な歌",
+     "count": 10
+    },
+    {
+     "id": "kokugo/a/06",
+     "title": "家が燃えて笑う絵師",
+     "note": "『宇治拾遺物語』 芸に取りつかれた男",
+     "count": 10
+    },
+    {
+     "id": "kokugo/a/07",
+     "title": "海賊の心を動かした笛",
+     "note": "『十訓抄』 命がけの一曲",
+     "count": 9
+    },
+    {
+     "id": "kokugo/a/08",
+     "title": "上人の感涙",
+     "note": "『徒然草』 早とちりの涙",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "title": "私立B 古文",
+   "note": "標準的な問題と短い記述。",
+   "exam": "b",
+   "sets": [
+    {
+     "id": "kokugo/b/01",
+     "title": "ほめられた烏",
+     "note": "『伊曾保物語』 狐のたくらみ",
+     "count": 8
+    },
+    {
+     "id": "kokugo/b/02",
+     "title": "猫またの正体",
+     "note": "『徒然草』 思いこみのこわさ",
+     "count": 8
+    },
+    {
+     "id": "kokugo/b/03",
+     "title": "名前がいやな僧正",
+     "note": "『徒然草』 切るたびに変わるあだ名",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "title": "公立 漢文ドリル",
+   "note": "公立でしか出ない分野。早めに少しずつ。",
+   "exam": "koritsu",
+   "sets": [
+    {
+     "id": "kokugo/koritsu/kanbun-kihon",
+     "title": "漢文ドリル1 返り点と書き下し",
+     "note": "読む順番を体で覚える",
+     "count": 17
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-kukei",
+     "title": "漢文ドリル2 よく出る形",
+     "note": "否定・反語・使役・再読文字など",
+     "count": 18
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-koji",
+     "title": "漢文ドリル3 故事成語",
+     "note": "意味と、もとの話",
+     "count": 22
+    }
+   ]
+  },
+  {
+   "title": "公立 漢文の文章",
+   "note": "書き下し文・返り点・記述。",
+   "exam": "koritsu",
+   "sets": [
+    {
+     "id": "kokugo/koritsu/kanbun-01",
+     "title": "力をたくわえた鳥",
+     "note": "『菜根譚』 たとえを読み取る",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-02",
+     "title": "受け取る善行",
+     "note": "『呂氏春秋』 行動の影響を考える",
+     "count": 7
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-03",
+     "title": "切り株の番",
+     "note": "『韓非子』 故事成語「守株」",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-04",
+     "title": "矛と盾",
+     "note": "『韓非子』 故事成語「矛盾」",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-05",
+     "title": "虎の威を借る狐",
+     "note": "『戦国策』 だれが何を思いちがいしたか",
+     "count": 6
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-06",
+     "title": "貝としぎの争い",
+     "note": "『戦国策』 故事成語「漁夫の利」",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-07",
+     "title": "五十歩百歩",
+     "note": "『孟子』 たとえで答える",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-08",
+     "title": "苗を引っぱった人",
+     "note": "『孟子』 故事成語「助長」",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-09",
+     "title": "朝三暮四",
+     "note": "『列子』 数は同じなのに",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-10",
+     "title": "逃げた馬",
+     "note": "『淮南子』 故事成語「塞翁が馬」",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-11",
+     "title": "舟につけた目印",
+     "note": "『呂氏春秋』 たとえの意味を考える",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-12",
+     "title": "道ばたのすもも",
+     "note": "『世説新語』 少年の推理",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-13",
+     "title": "老いて学ぶ",
+     "note": "『説苑』 三つのたとえを比べる",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-14",
+     "title": "孔子の言葉",
+     "note": "『論語』 学びについての五つの章",
+     "count": 7
+    },
+    {
+     "id": "kokugo/koritsu/kanbun-15",
+     "title": "漢詩四首",
+     "note": "『唐詩』 形・対句・気持ち",
+     "count": 10
+    }
+   ]
+  },
+  {
+   "title": "公立 古文の記述",
+   "note": "指示語・理由・会話文・意見文。",
+   "exam": "koritsu",
+   "sets": [
+    {
+     "id": "kokugo/koritsu/kobun-01",
+     "title": "山の上を見なかった法師",
+     "note": "『徒然草』 指示語と理由",
+     "count": 6
+    },
+    {
+     "id": "kokugo/koritsu/kobun-02",
+     "title": "二本目の矢",
+     "note": "『徒然草』 例と自分の考えを書く",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kobun-03",
+     "title": "名人の教え二つ",
+     "note": "『徒然草』 二つの話を比べる",
+     "count": 6
+    },
+    {
+     "id": "kokugo/koritsu/kobun-04",
+     "title": "猫の首に鈴",
+     "note": "『伊曾保物語』 会話文と意見",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kobun-05",
+     "title": "雨の中を出た法師",
+     "note": "『無名抄』 指示語と、考え方の説明",
+     "count": 5
+    },
+    {
+     "id": "kokugo/koritsu/kobun-06",
+     "title": "恥をかいて上達する",
+     "note": "『徒然草』 筆者の主張をまとめる",
+     "count": 5
     }
    ]
   }

@@ -1,0 +1,89 @@
+{
+ "exams": [
+  {
+   "id": "a",
+   "title": "私立A",
+   "note": "選択問題が中心の古文"
+  },
+  {
+   "id": "b",
+   "title": "私立B",
+   "note": "標準的な古文と短い記述"
+  },
+  {
+   "id": "koritsu",
+   "title": "公立",
+   "note": "漢文と記述が中心"
+  }
+ ],
+ "steps": [
+  {
+   "exam": "a",
+   "main": [
+    "kokugo/note/yomikata",
+    "kokugo/note/kana",
+    "kokugo/common/kana",
+    "kokugo/common/kana2",
+    "kokugo/a/01",
+    "kokugo/common/kakari",
+    "kokugo/a/02",
+    "kokugo/common/kogo",
+    "kokugo/a/03",
+    "kokugo/common/jodoshi",
+    "kokugo/a/04",
+    "kokugo/common/kogo2",
+    "kokugo/a/05",
+    "kokugo/common/bungakushi",
+    "kokugo/a/06",
+    "kokugo/common/keigo",
+    "kokugo/a/07",
+    "kokugo/common/joshiki",
+    "kokugo/a/08"
+   ],
+   "side": [
+    "kokugo/note/kanbun",
+    "kokugo/koritsu/kanbun-kihon",
+    "kokugo/koritsu/kanbun-kukei",
+    "kokugo/koritsu/kanbun-03",
+    "kokugo/koritsu/kanbun-koji",
+    "kokugo/koritsu/kanbun-04",
+    "kokugo/koritsu/kanbun-07"
+   ]
+  },
+  {
+   "exam": "b",
+   "main": [
+    "kokugo/b/01",
+    "kokugo/b/02",
+    "kokugo/b/03"
+   ],
+   "side": [
+    "kokugo/note/kijutsu",
+    "kokugo/koritsu/kobun-01",
+    "kokugo/koritsu/kanbun-05",
+    "kokugo/koritsu/kanbun-06",
+    "kokugo/koritsu/kanbun-08",
+    "kokugo/koritsu/kobun-03"
+   ]
+  },
+  {
+   "exam": "koritsu",
+   "main": [
+    "kokugo/koritsu/kanbun-01",
+    "kokugo/koritsu/kobun-02",
+    "kokugo/koritsu/kanbun-02",
+    "kokugo/koritsu/kanbun-09",
+    "kokugo/koritsu/kobun-04",
+    "kokugo/koritsu/kanbun-10",
+    "kokugo/koritsu/kanbun-11",
+    "kokugo/koritsu/kobun-05",
+    "kokugo/koritsu/kanbun-12",
+    "kokugo/koritsu/kanbun-13",
+    "kokugo/koritsu/kobun-06",
+    "kokugo/koritsu/kanbun-14",
+    "kokugo/koritsu/kanbun-15"
+   ],
+   "side": []
+  }
+ ]
+}

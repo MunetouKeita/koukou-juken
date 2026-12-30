@@ -7,6 +7,7 @@ const ng = (id, m) => { bad++; console.log('NG', id, m); };
 for (const s of read('subjects').subjects) for (const sec of read(s.id + '/index').sections) for (const x of sec.sets) {
   const o = read(x.id);
   if (o.id !== x.id) ng(x.id, 'idが違う');
+  if (o.blocks) { if (x.count !== 1) ng(x.id, 'ノートの件数'); continue; }
   if (o.questions.length !== x.count) ng(x.id, '問題数が一覧と違う');
   const text = (o.passage?.text ?? []).join('\n').replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1');
   o.questions.forEach((q, i) => {
@@ -25,5 +26,9 @@ for (const s of read('subjects').subjects) for (const sec of read(s.id + '/index
     }
   });
 }
+const plan = read('plan'), seen = new Set(read('subjects').subjects.flatMap(s => read(s.id + '/index').sections.flatMap(c => c.sets.map(x => x.id))));
+const used = plan.steps.flatMap(s => [...s.main, ...s.side]);
+for (const id of used) if (!seen.has(id)) ng(id, '計画にあるが一覧にない');
+if (new Set(used).size !== used.length) ng('plan', '計画の重複');
 console.log(`${n}問を点検、問題 ${bad}件`);
 process.exit(bad ? 1 : 0);

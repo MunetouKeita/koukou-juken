@@ -49,3 +49,6 @@ dialog::backdrop{background:#0008}
 .score{background:var(--soft);border-radius:12px;padding:16px;margin-top:20px}
 .score b{font-size:28px}
 .prose li{margin:6px 0}
+.dates{margin-top:8px}.dates label{font-weight:700}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--link)}
+.kan{font-size:21px}.cap{font-family:system-ui,sans-serif;font-size:14px;font-weight:700;text-indent:0!important}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:var(--soft)}
