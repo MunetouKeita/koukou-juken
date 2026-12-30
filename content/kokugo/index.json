@@ -35,6 +35,30 @@
      "title": "公立の過去問ガイド",
      "note": "広島県の公式ページへのリンクと傾向",
      "count": 1
+    },
+    {
+     "id": "kokugo/note/e-kogo",
+     "title": "絵で覚える古語",
+     "note": "まちがえやすい32語の絵カード",
+     "count": 1
+    },
+    {
+     "id": "kokugo/note/e-koji",
+     "title": "絵で覚える故事成語",
+     "note": "もとの話をコマ絵で",
+     "count": 1
+    },
+    {
+     "id": "kokugo/note/nenpyo",
+     "title": "文学史の年表と古典の常識",
+     "note": "年表・月・時刻・一日の言葉",
+     "count": 1
+    },
+    {
+     "id": "kokugo/note/keigo",
+     "title": "敬語のしくみ",
+     "note": "だれを高めているかを図で",
+     "count": 1
     }
    ]
   },

@@ -206,6 +206,11 @@ function passageView(p) {
     el('ul', { class: 'notes' }, p.notes.map(([w, m]) => el('li', {}, el('b', {}, w), ' … ' + m))), el('div', { class: 'row' }, sw));
 }
 
+// 図・絵カード・コマ絵(絵文字は飾りなので読み上げない)
+const figure = f => el('figure', {}, el('img', { src: `assets/fig/${f.fig}.svg`, width: f.size[0], height: f.size[1], alt: f.alt, loading: 'lazy' }));
+const card = ([e, w, m]) => el('div', { class: 'card' }, el('span', { class: 'em', 'aria-hidden': 'true' }, e), el('strong', {}, w), el('span', {}, m));
+const strip = s => el('ol', { class: 'strip' }, s.map(([e, t]) => el('li', {}, el('span', { class: 'em', 'aria-hidden': 'true' }, e), el('span', {}, t))));
+
 // まとめノート
 function notePage(set, plan, sets) {
   const done = () => Object.keys(record(set.id)).length > 0;
@@ -213,6 +218,7 @@ function notePage(set, plan, sets) {
   const paint = () => { btn.textContent = done() ? '✓ 読んだ(取り消す)' : '読み終えた'; btn.className = done() ? '' : 'pri'; document.querySelector('.nx')?.replaceChildren(done() ? nextButton(set.id, plan, sets) : ''); };
   app.replaceChildren(el('h1', {}, named(set)), ...set.blocks.map(b => b.h ? el('h2', {}, b.h)
     : b.list ? el('ul', {}, b.list.map(t => el('li', {}, ...rich(t))))
+    : b.fig ? figure(b) : b.cards ? el('div', { class: 'cards' }, b.cards.map(card)) : b.strip ? strip(b.strip)
     : b.links ? el('ul', { class: 'list' }, b.links.map(([t, u, d]) => el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, el('span', {}, el('strong', {}, t), el('small', {}, d))))))
     : el('table', {}, b.table.map((r, i) => el('tr', {}, r.map(c => el(i ? 'td' : 'th', {}, c)))))),
     el('div', { class: 'row' }, btn, el('a', { class: 'btn', href: 'index.html' }, '今日の勉強へ')), el('div', { class: 'nx' }));
@@ -226,7 +232,7 @@ async function quiz(id, onlyWrong) {
   const total = set.questions.length;
   let rec = record(id);
   const score = el('section', { class: 'score', 'aria-live': 'polite' });
-  const trans = set.passage ? el('details', { class: 'fold' }, el('summary', {}, el('span', {}, el('strong', {}, '現代語訳'), el('small', {}, '解き終わってから見よう')), el('span', { class: 'sw', 'aria-hidden': 'true' })), el('div', { class: 'in' }, set.passage.translation.map(t => el('p', {}, t)))) : '';
+  const trans = set.passage ? el('details', { class: 'fold' }, el('summary', {}, el('span', {}, el('strong', {}, set.passage.strip ? '話の流れと現代語訳' : '現代語訳'), el('small', {}, '解き終わってから見よう')), el('span', { class: 'sw', 'aria-hidden': 'true' })), el('div', { class: 'in' }, set.passage.strip ? [el('h3', {}, '話の流れ'), strip(set.passage.strip), el('h3', {}, '訳')] : '', set.passage.translation.map(t => el('p', {}, t)))) : '';
   const all = set.questions.map((q, i) => ({ q, i }));
   const shown = onlyWrong ? all.filter(({ i }) => rec[i] && !rec[i].ok) : all;
   if (onlyWrong) shown.forEach(({ i }) => { rec[i] = { ...rec[i], v: undefined }; });
@@ -272,7 +278,8 @@ function question(q, i, old, save) {
   // 選んだ誤答の説明と、比べて覚える表
   const why = v => [q.type === 'choice' && v !== q.answer && q.from?.[v] ? el('p', {}, ...rich(`「${q.choices[v]}」が答えになるのは「${q.from[v]}」。`)) : '',
     el('p', {}, ...rich(q.why)),
-    q.also ? el('div', { class: 'also' }, el('strong', {}, 'いっしょに覚える:' + q.also.title), el('table', {}, q.also.rows.map(([a, b]) => el('tr', {}, el('th', {}, ...rich(a)), el('td', {}, b))))) : ''];
+    q.card ? card(q.card) : '', q.strip ? strip(q.strip) : '',
+    q.also ? el('div', { class: 'also' }, el('strong', {}, 'いっしょに覚える:' + q.also.title), q.also.fig ? figure(q.also.fig) : '', el('table', {}, q.also.rows.map(([a, b]) => el('tr', {}, el('th', {}, ...rich(a)), el('td', {}, b))))) : ''];
 
   function draw(v) {
     if (q.type === 'choice') {

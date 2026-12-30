@@ -7,6 +7,7 @@ const ng = (id, m) => { bad++; console.log('NG', id, m); };
 for (const s of read('subjects').subjects) for (const sec of read(s.id + '/index').sections) for (const x of sec.sets) {
   const o = read(x.id);
   if (o.id !== x.id) ng(x.id, 'idが違う');
+  for (const m of JSON.stringify(o).matchAll(/"fig":"([a-z]+)"/g)) if (!fs.existsSync(new URL(`../assets/fig/${m[1]}.svg`, root))) ng(x.id, '図がない ' + m[1]);
   if (o.blocks) { if (x.count !== 1) ng(x.id, 'ノートの件数'); continue; }
   if (o.questions.length !== x.count) ng(x.id, '問題数が一覧と違う');
   const text = (o.passage?.text ?? []).join('\n').replace(/\{([^|{}]+)\|[^{}]+\}/g, '$1');
