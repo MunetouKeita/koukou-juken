@@ -2,13 +2,8 @@
  "exams": [
   {
    "id": "a",
-   "title": "私立A",
+   "title": "私立",
    "note": "選択問題が中心の古文"
-  },
-  {
-   "id": "b",
-   "title": "私立B",
-   "note": "標準的な古文と短い記述"
   },
   {
    "id": "koritsu",
@@ -26,19 +21,27 @@
     "kokugo/common/kana2",
     "kokugo/a/01",
     "kokugo/common/kakari",
-    "kokugo/a/02",
+    "kokugo/a/12",
     "kokugo/common/kogo",
-    "kokugo/a/03",
-    "kokugo/common/jodoshi",
-    "kokugo/a/04",
+    "kokugo/a/13",
     "kokugo/common/kogo2",
-    "kokugo/a/05",
+    "kokugo/a/02",
+    "kokugo/common/jodoshi",
+    "kokugo/a/03",
+    "kokugo/common/tanbun",
+    "kokugo/a/14",
     "kokugo/common/bungakushi",
-    "kokugo/a/06",
+    "kokugo/a/09",
     "kokugo/common/keigo",
-    "kokugo/a/07",
+    "kokugo/a/04",
+    "kokugo/a/15",
+    "kokugo/a/05",
     "kokugo/common/joshiki",
-    "kokugo/a/08"
+    "kokugo/a/06",
+    "kokugo/a/07",
+    "kokugo/a/08",
+    "kokugo/a/10",
+    "kokugo/a/11"
    ],
    "side": [
     "kokugo/note/kanbun",
@@ -51,24 +54,14 @@
    ]
   },
   {
-   "exam": "b",
+   "exam": "koritsu",
    "main": [
-    "kokugo/b/01",
-    "kokugo/b/02",
-    "kokugo/b/03"
-   ],
-   "side": [
     "kokugo/note/kijutsu",
     "kokugo/koritsu/kobun-01",
     "kokugo/koritsu/kanbun-05",
     "kokugo/koritsu/kanbun-06",
+    "kokugo/koritsu/kobun-03",
     "kokugo/koritsu/kanbun-08",
-    "kokugo/koritsu/kobun-03"
-   ]
-  },
-  {
-   "exam": "koritsu",
-   "main": [
     "kokugo/note/kakomon",
     "kokugo/koritsu/kanbun-01",
     "kokugo/koritsu/kobun-02",

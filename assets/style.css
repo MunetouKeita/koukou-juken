@@ -52,3 +52,5 @@ dialog::backdrop{background:#0008}
 .dates{margin-top:8px}.dates label{font-weight:700}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--link)}
 .kan{font-size:21px}.cap{font-family:system-ui,sans-serif;font-size:14px;font-weight:700;text-indent:0!important}
 table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:var(--soft)}
+.also{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.also table{margin:6px 0 0;font-size:14px;background:var(--bg)}.also th{width:45%;font-weight:700}
+.kind{display:inline-block;font-size:12px;font-weight:700;line-height:1.5;padding:1px 7px;margin-right:8px;border-radius:5px;vertical-align:.12em;background:var(--main);color:#fff}.kind.note{background:var(--okbg);color:var(--ok);outline:1px solid var(--ok)}

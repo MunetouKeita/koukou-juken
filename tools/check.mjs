@@ -15,6 +15,7 @@ for (const s of read('subjects').subjects) for (const sec of read(s.id + '/index
     if (!q.prompt || !q.why) ng(id, '問題文か解説がない');
     if (q.type === 'choice') {
       if (!(q.answer >= 0 && q.answer < q.choices.length)) ng(id, '正解番号');
+      if (q.from && (q.from.length !== q.choices.length || q.from[q.answer] !== null)) ng(id, '誤答の説明');
       if (new Set(q.choices).size !== q.choices.length) ng(id, '選択肢の重複');
     } else if (q.type === 'text') { if (!q.accept?.length) ng(id, '正解がない'); }
     else if (q.type === 'write') {

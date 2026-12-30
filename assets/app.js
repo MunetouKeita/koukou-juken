@@ -50,7 +50,7 @@ const count = (id, total) => {
 };
 const status = (id, total) => {
   const c = count(id, total);
-  return !c.done ? '未着手' : id.includes('/note/') ? '読んだ' : `${c.ok}/${total} 正解`;
+  return !c.done ? '未着手' : isNote(id) ? '読んだ' : `${c.ok}/${total} 正解`;
 };
 
 // ---- 計画 ----
@@ -83,7 +83,7 @@ async function loadAll() {
   return { subjects, plan, indexes, sets: new Map(indexes.flatMap(x => x.sections.flatMap(s => s.sets)).map(s => [s.id, s])) };
 }
 const finished = s => count(s.id, s.count).done >= s.count;
-const row = (s, due) => link('quiz.html?q=' + s.id, s.title, due == null ? s.note : `${md(due)}まで`, status(s.id, s.count));
+const row = (s, due) => link('quiz.html?q=' + s.id, named(s), due == null ? s.note : `${md(due)}まで`, status(s.id, s.count));
 
 // ---- ホーム ----
 async function home() {
@@ -124,7 +124,7 @@ async function home() {
         ...group(now.exam === 'koritsu' ? '公立の対策' : `${name(now.exam)}の対策`, main), ...group('公立のために早めに進める分', side),
         ...(next.length ? [el('details', {}, el('summary', {}, `この先の予定(${next.length}件)`), ...group(`${name(now.exam)}の対策`, next.filter(x => !x.side)), ...group('公立のために早めに進める分', next.filter(x => x.side)))] : [])] : []),
       wrong.length ? el('section', {}, el('h2', {}, '間違えた問題'),
-        el('ul', { class: 'list' }, wrong.map(s => link('quiz.html?only=wrong&q=' + s.id, s.title, null, `${count(s.id, s.count).ng}問`)))) : '',
+        el('ul', { class: 'list' }, wrong.map(s => link('quiz.html?only=wrong&q=' + s.id, named(s), null, `${count(s.id, s.count).ng}問`)))) : '',
       el('h2', {}, '試験べつに見る'),
       el('ul', { class: 'list' }, plan.exams.map(e => {
         const its = steps.flatMap(s => s.items).filter(x => belongs(x.id, e.id, plan));
@@ -138,6 +138,9 @@ async function home() {
 }
 // その試験に向けてやるもの。私立は計画の本筋、公立はフォルダと「早めに進める分」
 const belongs = (id, exam, plan) => exam === 'koritsu' ? id.split('/')[1] === 'koritsu' || plan.steps.at(-1).main.includes(id) || plan.steps.some(s => s.side.includes(id)) : plan.steps.find(s => s.exam === exam).main.includes(id);
+// 「解説」か「問題」かの印
+const isNote = id => id.includes('/note/');
+const named = s => [el('span', { class: 'kind' + (isNote(s.id) ? ' note' : '') }, isNote(s.id) ? '解説' : '問題'), s.title];
 const link = (href, title, small, st) => el('li', {}, el('a', { href },
   el('span', {}, el('strong', {}, title), small && el('small', {}, small)), el('span', { class: 'st' }, st || '')));
 
@@ -163,7 +166,7 @@ async function subject(id) {
   document.title = x.title;
   app.replaceChildren(el('h1', {}, x.title), el('p', { class: 'sub' }, x.summary),
     ...x.sections.map(s => el('section', {}, el('h2', {}, s.title), s.note && el('p', { class: 'sub' }, s.note),
-      el('ul', { class: 'list' }, s.sets.map(q => link('quiz.html?q=' + q.id, q.title, q.note, status(q.id, q.count)))))));
+      el('ul', { class: 'list' }, s.sets.map(q => link('quiz.html?q=' + q.id, named(q), q.note, status(q.id, q.count)))))));
 }
 
 // ---- 問題 ----
@@ -185,7 +188,7 @@ function notePage(set) {
   const btn = el('button', { type: 'button', class: 'pri', onclick: () => { store.set('set/' + set.id, done() ? {} : { 0: { v: 1, ok: true } }); paint(); } });
   const paint = () => { btn.textContent = done() ? '「読み終えた」を取り消す' : '読み終えた'; };
   paint();
-  app.replaceChildren(el('h1', {}, set.title), ...set.blocks.map(b => b.h ? el('h2', {}, b.h)
+  app.replaceChildren(el('h1', {}, named(set)), ...set.blocks.map(b => b.h ? el('h2', {}, b.h)
     : b.list ? el('ul', {}, b.list.map(t => el('li', {}, ...rich(t))))
     : b.links ? el('ul', { class: 'list' }, b.links.map(([t, u, d]) => el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, el('span', {}, el('strong', {}, t), el('small', {}, d))))))
     : el('table', {}, b.table.map((r, i) => el('tr', {}, r.map(c => el(i ? 'td' : 'th', {}, c)))))),
@@ -216,7 +219,7 @@ async function quiz(id, onlyWrong) {
   }
   drawScore();
 
-  const parts = [el('h1', {}, set.title), el('p', { class: 'sub' }, onlyWrong ? '間違えた問題だけを出しています。' : set.lead)];
+  const parts = [el('h1', {}, named(set)), el('p', { class: 'sub' }, onlyWrong ? '間違えた問題だけを出しています。' : set.lead)];
   if (set.passage) {
     parts.push(passageView(set.passage));
     const dlg = el('dialog', { 'aria-label': '本文' }, el('div', { class: 'row' }, el('button', { type: 'button', class: 'pri', onclick: () => dlg.close() }, '問題に戻る')), passageView(set.passage));
@@ -233,6 +236,11 @@ function question(q, i, old, save) {
   const result = (ok, head, ...more) => el('div', { class: 'res ' + (ok ? 'ok' : 'ng'), role: 'status' }, el('strong', {}, head), ...more);
   const again = () => el('button', { type: 'button', onclick: () => draw() }, 'もう一度');
 
+  // 選んだ誤答の説明と、比べて覚える表
+  const why = v => [q.type === 'choice' && v !== q.answer && q.from?.[v] ? el('p', {}, ...rich(`「${q.choices[v]}」が答えになるのは「${q.from[v]}」。`)) : '',
+    el('p', {}, ...rich(q.why)),
+    q.also ? el('div', { class: 'also' }, el('strong', {}, 'いっしょに覚える:' + q.also.title), el('table', {}, q.also.rows.map(([a, b]) => el('tr', {}, el('th', {}, ...rich(a)), el('td', {}, b))))) : ''];
+
   function draw(v) {
     if (q.type === 'choice') {
       const done = v != null;
@@ -240,14 +248,14 @@ function question(q, i, old, save) {
         type: 'button', disabled: done, class: done && k === q.answer ? 'good' : done && k === v ? 'bad' : '',
         onclick: () => { save(i, k, k === q.answer); draw(k); },
       }, el('b', {}, KANA[k]), el('span', {}, ...rich(c))))),
-      done ? result(v === q.answer, v === q.answer ? '正解' : `不正解 正しい答えは${KANA[q.answer]}`, el('p', {}, ...rich(q.why))) : '', done ? again() : '');
+      done ? result(v === q.answer, v === q.answer ? '正解' : `不正解 正しい答えは${KANA[q.answer]}`, ...why(v)) : '', done ? again() : '');
     } else if (q.type === 'text') {
       const input = el('input', { type: 'text', id: 'q' + i, autocomplete: 'off', autocapitalize: 'off', 'aria-label': `問${i + 1}の答え`, value: v ?? '' });
       const ok = v != null && q.accept.some(a => norm(a) === norm(v));
       const go = () => { if (!input.value.trim()) return input.focus(); const good = q.accept.some(a => norm(a) === norm(input.value)); save(i, input.value, good); draw(input.value); };
       input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) go(); });
       area.replaceChildren(input, el('div', { class: 'row' }, v == null ? el('button', { type: 'button', class: 'pri', onclick: go }, '答え合わせ') : again()),
-        v != null ? result(ok, ok ? '正解' : `不正解 正しい答えは「${q.accept[0]}」`, el('p', {}, ...rich(q.why))) : '');
+        v != null ? result(ok, ok ? '正解' : `不正解 正しい答えは「${q.accept[0]}」`, ...why(v)) : '');
       if (v != null) input.disabled = true;
     } else {
       const t = el('textarea', { id: 'q' + i, rows: '4', 'aria-label': `問${i + 1}の答え` });
@@ -267,7 +275,7 @@ function question(q, i, old, save) {
       }), el('span', {}, c)));
       area.replaceChildren(t, cnt, open
         ? el('div', { class: 'res' }, el('strong', {}, '解答例'), el('p', {}, `${q.model}(${[...q.model].length}字)`),
-          el('strong', {}, '書けていたらチェック(全部つくと正解)'), ...boxes, el('p', {}, ...rich(q.why)))
+          el('strong', {}, '書けていたらチェック(全部つくと正解)'), ...boxes, ...why(v))
         : el('div', { class: 'row' }, el('button', { type: 'button', class: 'pri', onclick: () => {
           if (!len()) return t.focus();
           const nv = { t: t.value, c: q.checks.map(() => false) }; save(i, nv, false); draw(nv);
