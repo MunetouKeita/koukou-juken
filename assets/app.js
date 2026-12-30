@@ -11,7 +11,7 @@ function el(tag, props = {}, ...kids) {
     else if (k === 'class') n.className = v;
     else n.setAttribute(k, v === true ? '' : v);
   }
-  n.append(...kids.flat().filter(k => k != null && k !== false));
+  n.append(...kids.flat(Infinity).filter(k => k != null && k !== false));
   return n;
 }
 
@@ -48,10 +48,6 @@ const count = (id, total) => {
   const v = Object.values(record(id)).slice(0, total);
   return { done: v.length, ok: v.filter(x => x.ok).length, ng: v.filter(x => !x.ok).length };
 };
-const status = (id, total) => {
-  const c = count(id, total);
-  return !c.done ? '未着手' : isNote(id) ? '読んだ' : `${c.ok}/${total} 正解`;
-};
 
 // ---- 計画 ----
 const DAY = 864e5;
@@ -83,7 +79,35 @@ async function loadAll() {
   return { subjects, plan, indexes, sets: new Map(indexes.flatMap(x => x.sections.flatMap(s => s.sets)).map(s => [s.id, s])) };
 }
 const finished = s => count(s.id, s.count).done >= s.count;
-const row = (s, due) => link('quiz.html?q=' + s.id, named(s), due == null ? s.note : `${md(due)}まで`, status(s.id, s.count));
+const row = (s, due) => link('quiz.html?q=' + s.id, named(s), due == null ? s.note : due < today() && !finished(s) ? el('span', { class: 'late' }, `${md(due)}までの予定(おくれ)`) : `${md(due)}まで`, state(s));
+// 一覧の右側: 終わった題には印、途中の題には残り
+const state = s => {
+  const c = count(s.id, s.count);
+  return !c.done ? '未着手' : c.done < s.count ? el('span', { class: 'mid' }, `途中 ${c.done}/${s.count}`) : el('span', { class: 'fin' }, isNote(s.id) ? '✓ 読んだ' : `✓ ${c.ok}/${s.count}`);
+};
+const bar = (n, all, label) => el('div', { class: 'bar', role: 'progressbar', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': String(all), 'aria-valuenow': String(n) }, el('i', { class: 'w' + Math.round(n / all * 20) }));
+// 開くと矢印が回り、枠と背景が付く
+const fold = (title, sub, key, ...kids) => el('details', { class: 'fold', open: store.get('open/' + key, false), ontoggle: e => store.set('open/' + key, e.target.open) },
+  el('summary', {}, el('span', {}, el('strong', {}, title), sub && el('small', {}, sub)), el('span', { class: 'sw', 'aria-hidden': 'true' })), el('div', { class: 'in' }, ...kids));
+
+// 今日までの分・この先の分・次にやる題
+function progress(plan, sets) {
+  const t = today(), steps = schedule(plan, getDates(), store.get('start', null));
+  const at = steps.findIndex(s => s.day != null && s.day >= t), now = steps[at];
+  const left = xs => xs.filter(x => !finished(sets.get(x.id)));
+  // 終わった期間の「早めに進める分」が残っていれば、今日の分に加える
+  const late = at < 1 ? [] : steps.slice(0, at).flatMap(s => s.items.filter(x => x.side || s.exam === 'koritsu'));
+  const pool = now ? [...late, ...now.items] : steps.flatMap(s => s.items);
+  const todo = now ? left(pool.filter(x => (x.due ?? t) <= t)) : [];
+  const next = now ? left(now.items.filter(x => x.due > t)) : left(pool);
+  return { t, steps, now, pool, todo, next };
+}
+// 解き終わった後の「次へ」
+function nextButton(id, plan, sets) {
+  const { todo, next } = progress(plan, sets);
+  const x = [...todo, ...next].find(y => y.id !== id);
+  return x ? el('a', { class: 'btn pri next', href: 'quiz.html?q=' + x.id }, el('span', {}, el('small', {}, '次へ'), named(sets.get(x.id)))) : '';
+}
 
 // ---- ホーム ----
 async function home() {
@@ -97,34 +121,32 @@ async function home() {
   }
   const top = el('div');
   function draw() {
-    const dates = getDates(), t = today();
-    const steps = schedule(plan, dates, store.get('start', null));
+    const dates = getDates();
+    const { t, steps, now, pool, todo, next } = progress(plan, sets);
     const name = id => plan.exams.find(e => e.id === id).title;
-    const now = steps.find(s => s.day != null && s.day >= t);
-    const at = steps.indexOf(now);
-    // 終わった期間の「早めに進める分」が残っていれば、今日の分に加える
-    const late = at < 0 ? [] : steps.slice(0, at).flatMap(s => s.items.filter(x => x.side || s.exam === 'koritsu'));
-    const todo = now ? [...late, ...now.items].filter(x => (x.due ?? t) <= t && !finished(sets.get(x.id))) : [];
-    const next = now ? now.items.filter(x => x.due > t && !finished(sets.get(x.id))) : [];
     const wrong = [...sets.values()].filter(s => count(s.id, s.count).ng);
     const ul = xs => el('ul', { class: 'list' }, xs.map(x => row(sets.get(x.id), x.due)));
     const group = (title, xs) => xs.length ? [el('h3', {}, title), ul(xs)] : [];
     const main = todo.filter(x => !x.side), side = todo.filter(x => x.side);
-    const form = el('details', { class: 'dates', open: !now }, el('summary', {}, '試験日を入れる・直す'),
+    const byDay = [...new Set(next.map(x => x.due))].sort((a, b) => a - b);
+    const all = now ? pool.length : 0, did = now ? pool.filter(x => finished(sets.get(x.id))).length : 0;
+    const form = el('details', { class: 'fold dates', open: !steps.some(s => s.day != null) }, el('summary', {}, el('span', {}, '試験日を入れる・直す'), el('span', { class: 'sw', 'aria-hidden': 'true' })), el('div', { class: 'in' },
       plan.exams.map(e => el('label', {}, e.title, el('input', { type: 'date', id: 'd-' + e.id, value: dates[e.id] ?? '', onchange: v => { setDates({ ...getDates(), [e.id]: v.target.value }); draw(); } }))),
-      el('p', { class: 'sub' }, '試験日は、この端末の中だけに保存します。'));
+      el('p', { class: 'sub' }, '試験日は、この端末の中だけに保存します。')));
     top.replaceChildren(
       el('section', { class: 'days' },
         now ? el('p', {}, `${name(now.exam)}まで `, el('b', {}, String(now.day - t)), ' 日') : el('p', {}, steps.some(s => s.day != null) ? '入れた試験日は、すべて過ぎました。' : '試験日を入れると、いつまでに何をするかが出ます。'),
         now ? el('p', { class: 'sub' }, steps.filter(s => s.day > now.day).map(s => `${name(s.exam)}まで${s.day - t}日`).join(' / ')) : '',
+        now ? [bar(did, all, `${name(now.exam)}までの進み具合`), el('p', { class: 'sub' }, `${did}/${all}件 終わった`)] : '',
         form),
       ...(now ? [el('h2', {}, '今日までの分'),
         ...(now.day - t <= 1 ? [el('p', {}, now.day === t ? '今日が試験日。間違えた問題を見直そう。' : '明日が試験日。新しい問題より、間違えた問題の見直しを先に。')] : []),
-        ...(todo.length ? [] : [el('p', {}, '今日までの分は終わり。先に進んでもよい。')]),
+        ...(todo.length ? [] : [el('p', { class: 'allok' }, '✓ 今日までの分は終わり。先に進んでもよい。')]),
         ...group(now.exam === 'koritsu' ? '公立の対策' : `${name(now.exam)}の対策`, main), ...group('公立のために早めに進める分', side),
-        ...(next.length ? [el('details', {}, el('summary', {}, `この先の予定(${next.length}件)`), ...group(`${name(now.exam)}の対策`, next.filter(x => !x.side)), ...group('公立のために早めに進める分', next.filter(x => x.side)))] : [])] : []),
-      wrong.length ? el('section', {}, el('h2', {}, '間違えた問題'),
-        el('ul', { class: 'list' }, wrong.map(s => link('quiz.html?only=wrong&q=' + s.id, named(s), null, `${count(s.id, s.count).ng}問`)))) : '',
+        ...(next.length ? [fold('この先の予定', `${next.length}件・${md(byDay.at(-1))}まで`, 'next', byDay.map(d => [el('h3', {}, d === t + 1 ? `明日 ${md(d)}` : md(d)),
+          el('ul', { class: 'list' }, next.filter(x => x.due === d).map(x => link('quiz.html?q=' + x.id, named(sets.get(x.id)), x.side ? '公立のために早めに進める分' : sets.get(x.id).note, state(sets.get(x.id)))))]))] : [])] : []),
+      wrong.length ? el('section', {}, el('h2', {}, '間違えた問題'), fold('間違えた問題を解き直す', `${wrong.reduce((n, s) => n + count(s.id, s.count).ng, 0)}問・${wrong.length}題`, 'wrong',
+        el('ul', { class: 'list' }, wrong.map(s => link('quiz.html?only=wrong&q=' + s.id, named(s), null, `${count(s.id, s.count).ng}問`))))) : '',
       el('h2', {}, '試験べつに見る'),
       el('ul', { class: 'list' }, plan.exams.map(e => {
         const its = steps.flatMap(s => s.items).filter(x => belongs(x.id, e.id, plan));
@@ -166,7 +188,7 @@ async function subject(id) {
   document.title = x.title;
   app.replaceChildren(el('h1', {}, x.title), el('p', { class: 'sub' }, x.summary),
     ...x.sections.map(s => el('section', {}, el('h2', {}, s.title), s.note && el('p', { class: 'sub' }, s.note),
-      el('ul', { class: 'list' }, s.sets.map(q => link('quiz.html?q=' + q.id, named(q), q.note, status(q.id, q.count)))))));
+      el('ul', { class: 'list' }, s.sets.map(q => link('quiz.html?q=' + q.id, named(q), q.note, state(q)))))));
 }
 
 // ---- 問題 ----
@@ -183,40 +205,47 @@ function passageView(p) {
 }
 
 // まとめノート
-function notePage(set) {
+function notePage(set, plan, sets) {
   const done = () => Object.keys(record(set.id)).length > 0;
   const btn = el('button', { type: 'button', class: 'pri', onclick: () => { store.set('set/' + set.id, done() ? {} : { 0: { v: 1, ok: true } }); paint(); } });
-  const paint = () => { btn.textContent = done() ? '「読み終えた」を取り消す' : '読み終えた'; };
-  paint();
+  const paint = () => { btn.textContent = done() ? '✓ 読んだ(取り消す)' : '読み終えた'; btn.className = done() ? '' : 'pri'; document.querySelector('.nx')?.replaceChildren(done() ? nextButton(set.id, plan, sets) : ''); };
   app.replaceChildren(el('h1', {}, named(set)), ...set.blocks.map(b => b.h ? el('h2', {}, b.h)
     : b.list ? el('ul', {}, b.list.map(t => el('li', {}, ...rich(t))))
     : b.links ? el('ul', { class: 'list' }, b.links.map(([t, u, d]) => el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, el('span', {}, el('strong', {}, t), el('small', {}, d))))))
     : el('table', {}, b.table.map((r, i) => el('tr', {}, r.map(c => el(i ? 'td' : 'th', {}, c)))))),
-    el('div', { class: 'row' }, btn, el('a', { class: 'btn', href: 'index.html' }, 'ホームへ')));
+    el('div', { class: 'row' }, btn, el('a', { class: 'btn', href: 'index.html' }, '今日の勉強へ')), el('div', { class: 'nx' }));
+  paint();
 }
 
 async function quiz(id, onlyWrong) {
-  const set = await load(id);
+  const [set, { plan, sets }] = await Promise.all([load(id), loadAll()]);
   document.title = set.title;
-  if (set.blocks) return notePage(set);
+  if (set.blocks) return notePage(set, plan, sets);
   const total = set.questions.length;
   let rec = record(id);
   const score = el('section', { class: 'score', 'aria-live': 'polite' });
-  const trans = set.passage ? el('details', {}, el('summary', {}, '現代語訳を見る(解き終わってから)'), set.passage.translation.map(t => el('p', {}, t))) : '';
+  const trans = set.passage ? el('details', { class: 'fold' }, el('summary', {}, el('span', {}, el('strong', {}, '現代語訳'), el('small', {}, '解き終わってから見よう')), el('span', { class: 'sw', 'aria-hidden': 'true' })), el('div', { class: 'in' }, set.passage.translation.map(t => el('p', {}, t)))) : '';
   const all = set.questions.map((q, i) => ({ q, i }));
   const shown = onlyWrong ? all.filter(({ i }) => rec[i] && !rec[i].ok) : all;
   if (onlyWrong) shown.forEach(({ i }) => { rec[i] = { ...rec[i], v: undefined }; });
 
+  // 画面の下に、進み具合と「本文を見る」を並べる
+  const dock = el('div', { class: 'dock' });
   const save = (i, v, ok) => { rec = { ...record(id), [i]: { v, ok } }; store.set('set/' + id, rec); drawScore(); };
   function drawScore() {
     const c = count(id, total);
+    pos.textContent = `${c.done}/${total}問`;
+    meter.replaceChildren(bar(c.done, total, '解いた問題の数'));
     score.replaceChildren(el('p', {}, el('b', {}, `${c.ok} / ${total}`), ' 問正解'),
       el('p', { class: 'sub' }, c.done < total ? `あと${total - c.done}問` : c.ng ? '間違えた問題をもう一度解いてみよう。' : '全問正解です。'),
+      c.done >= total ? nextButton(id, plan, sets) : '',
       el('div', { class: 'row' },
-        c.ng ? el('a', { class: 'btn pri', href: `quiz.html?only=wrong&q=${id}` }, '間違えた問題だけ解く') : '',
+        c.ng ? el('a', { class: 'btn', href: `quiz.html?only=wrong&q=${id}` }, '間違えた問題だけ解く') : '',
         el('button', { type: 'button', onclick: () => { if (confirm('この題の記録を消して、最初から解きますか?')) { store.set('set/' + id, {}); location.href = 'quiz.html?q=' + id; } } }, '最初から解く'),
         el('a', { class: 'btn', href: 'index.html' }, '今日の勉強へ')));
   }
+  const pos = el('span', {}), meter = el('div', { class: 'grow' });
+  dock.append(pos, meter);
   drawScore();
 
   const parts = [el('h1', {}, named(set)), el('p', { class: 'sub' }, onlyWrong ? '間違えた問題だけを出しています。' : set.lead)];
@@ -224,9 +253,11 @@ async function quiz(id, onlyWrong) {
     parts.push(passageView(set.passage));
     const dlg = el('dialog', { 'aria-label': '本文' }, el('div', { class: 'row' }, el('button', { type: 'button', class: 'pri', onclick: () => dlg.close() }, '問題に戻る')), passageView(set.passage));
     dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-    parts.push(dlg, el('button', { type: 'button', class: 'pri see', onclick: () => dlg.showModal() }, '本文を見る'));
+    parts.push(dlg);
+    dock.append(el('button', { type: 'button', class: 'pri see', onclick: () => dlg.showModal() }, '本文を見る'));
   }
-  parts.push(shown.length ? '' : el('p', {}, '間違えた問題はありません。'), ...shown.map(({ q, i }) => question(q, i, rec[i], save)), trans, score);
+  parts.push(shown.length ? '' : el('p', {}, '間違えた問題はありません。'), ...shown.map(({ q, i }) => question(q, i, rec[i], save)), trans, score, dock);
+  document.body.classList.add('docked');
   app.replaceChildren(...parts);
 }
 
