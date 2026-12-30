@@ -1,0 +1,66 @@
+{
+ "id": "kokugo/note/kakomon",
+ "title": "公立の過去問ガイド",
+ "blocks": [
+  {
+   "h": "使い方"
+  },
+  {
+   "list": [
+    "リンク先のページで「国語」の問題を開く。その中の古文か漢文の大問を解く。",
+    "紙に答えを書き、同じページの採点基準で答え合わせをする。",
+    "記述は、必要な内容が入っているかを一つずつ確かめる。",
+    "まちがえた種類は、このサイトの同じ型の題でもう一度練習する。"
+   ]
+  },
+  {
+   "h": "年度べつの問題"
+  },
+  {
+   "links": [
+    [
+     "令和8年度の問題(広島県教育委員会)",
+     "https://www.pref.hiroshima.lg.jp/site/kyouiku/08senior-2nd-r8-nyuushi-r8-kou-kennsayoushi.html",
+     "古文『落栗物語』。指示語の説明(45字)、発言者と相手、理由(40字)。先にやるとよい題:「山の上を見なかった法師」「雨の中を出た法師」"
+    ],
+    [
+     "令和7年度の問題(広島県教育委員会)",
+     "https://www.pref.hiroshima.lg.jp/site/kyouiku/07senior-2nd-r7-nyuushi-r7-kou-kennsayoushi.html",
+     "古文『泊洦筆話』。会話文の中で二人の考え方を比べる。先にやるとよい題:「名人の教え二つ」"
+    ],
+    [
+     "令和6年度の問題(広島県教育委員会)",
+     "https://www.pref.hiroshima.lg.jp/site/kyouiku/06senior-2nd-r6-nyuushi-r6-kou-kennsayoushi.html",
+     "漢文『呂氏春秋』。返り点、会話文の空欄(80字)。先にやるとよい題:「受け取る善行」(同じ本文)"
+    ],
+    [
+     "令和5年度の問題(広島県教育委員会)",
+     "https://www.pref.hiroshima.lg.jp/site/kyouiku/06senior-2nd-r5-nyuushi-r5-kou-kennsayoushi.html",
+     "古文『毎月抄』。身近な例を入れた意見文(200字)。先にやるとよい題:「二本目の矢」「猫の首に鈴」"
+    ],
+    [
+     "令和4年度の問題(広島県教育委員会)",
+     "https://www.pref.hiroshima.lg.jp/site/kyouiku/06senior-2nd-r4-nyuushi-r4-kou-r4-kou-kennsayoushi-r-4-kou-kensayoushi.html",
+     "漢文『菜根譚』。たとえ、主旨(30字)、悩みへの助言(70字)。先にやるとよい題:「力をたくわえた鳥」(同じ本文)"
+    ],
+    [
+     "令和3年度の問題(広島県教育委員会)",
+     "https://www.pref.hiroshima.lg.jp/site/kyouiku/06senior-2nd-r3-nyuushi-r3-kou-r3-kou-kennsayoushi-r-3-kou-kensayoushi.html",
+     "古文『独ごと』。理由の説明、二つのうち一つを選ぶ提案。先にやるとよい題:「恥をかいて上達する」「猫の首に鈴」"
+    ]
+   ]
+  },
+  {
+   "h": "6年分の傾向"
+  },
+  {
+   "list": [
+    "50点中8〜12点。約7割が記述。",
+    "古文が4回、漢文が2回。どちらも準備しておく。",
+    "会話文の空欄をうめる形が、6年中4年で出ている。",
+    "仮名遣いは毎年のように出る。ここは落とさない。"
+   ]
+  }
+ ],
+ "questions": []
+}

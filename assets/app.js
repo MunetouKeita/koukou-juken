@@ -137,7 +137,7 @@ async function home() {
     el('ul', { class: 'list' }, subjects.map((s, i) => link('subject.html?s=' + s.id, s.title, indexes[i].summary, ''))));
 }
 // その試験に向けてやるもの。私立は計画の本筋、公立はフォルダと「早めに進める分」
-const belongs = (id, exam, plan) => exam === 'koritsu' ? id.split('/')[1] === 'koritsu' || plan.steps.some(s => s.side.includes(id)) : plan.steps.find(s => s.exam === exam).main.includes(id);
+const belongs = (id, exam, plan) => exam === 'koritsu' ? id.split('/')[1] === 'koritsu' || plan.steps.at(-1).main.includes(id) || plan.steps.some(s => s.side.includes(id)) : plan.steps.find(s => s.exam === exam).main.includes(id);
 const link = (href, title, small, st) => el('li', {}, el('a', { href },
   el('span', {}, el('strong', {}, title), small && el('small', {}, small)), el('span', { class: 'st' }, st || '')));
 
@@ -187,6 +187,7 @@ function notePage(set) {
   paint();
   app.replaceChildren(el('h1', {}, set.title), ...set.blocks.map(b => b.h ? el('h2', {}, b.h)
     : b.list ? el('ul', {}, b.list.map(t => el('li', {}, ...rich(t))))
+    : b.links ? el('ul', { class: 'list' }, b.links.map(([t, u, d]) => el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, el('span', {}, el('strong', {}, t), el('small', {}, d))))))
     : el('table', {}, b.table.map((r, i) => el('tr', {}, r.map(c => el(i ? 'td' : 'th', {}, c)))))),
     el('div', { class: 'row' }, btn, el('a', { class: 'btn', href: 'index.html' }, 'ホームへ')));
 }
