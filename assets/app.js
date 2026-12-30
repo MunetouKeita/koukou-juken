@@ -56,12 +56,13 @@ const num = v => isDate(v ?? '') ? Date.parse(v) / DAY : null; // 日付を通�
 const today = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY; };
 const md = n => { const d = new Date(n * DAY); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}(${'日月火水木金土'[d.getUTCDay()]})`; };
 
-// 試験の2日前までに終わるよう、各期間に順番に割りふる。前日は間違い直し。
+// 試験の3日前までに終わるよう、各期間に順番に割りふる。残りの日は見直し。
+const SPARE = 3;
 function schedule(plan, dates, start) {
   let from = start;
   return plan.steps.map(s => {
     const exam = num(dates[s.exam]);
-    const days = exam == null || from == null ? null : Math.max(1, exam - 1 - from);
+    const days = exam == null || from == null ? null : Math.max(1, exam - SPARE + 1 - from);
     const put = (list, side) => list.map((id, i) => ({ id, side, due: days == null ? null : from + Math.floor(i * days / list.length) }));
     const r = { exam: s.exam, day: exam, items: [...put(s.main, false), ...put(s.side, true)] };
     if (exam != null) from = Math.max(from, exam + 1);
@@ -137,10 +138,11 @@ async function home() {
       el('section', { class: 'days' },
         now ? el('p', {}, `${name(now.exam)}まで `, el('b', {}, String(now.day - t)), ' 日') : el('p', {}, steps.some(s => s.day != null) ? '入れた試験日は、すべて過ぎました。' : '試験日を入れると、いつまでに何をするかが出ます。'),
         now ? el('p', { class: 'sub' }, steps.filter(s => s.day > now.day).map(s => `${name(s.exam)}まで${s.day - t}日`).join(' / ')) : '',
-        now ? [bar(did, all, `${name(now.exam)}までの進み具合`), el('p', { class: 'sub' }, `${did}/${all}件 終わった`)] : '',
+        now ? [bar(did, all, `${name(now.exam)}までの進み具合`), el('p', { class: 'sub' }, `${did}/${all}件 終わった`),
+          Math.max(...now.items.map(x => x.due)) >= t ? el('p', { class: 'sub' }, `${md(Math.max(...now.items.map(x => x.due)))}までに全部終えて、残りの日は見直し。`) : ''] : '',
         form),
       ...(now ? [el('h2', {}, '今日までの分'),
-        ...(now.day - t <= 1 ? [el('p', {}, now.day === t ? '今日が試験日。間違えた問題を見直そう。' : '明日が試験日。新しい問題より、間違えた問題の見直しを先に。')] : []),
+        ...(now.day - t < SPARE ? [el('p', {}, now.day === t ? '今日が試験日。間違えた問題を見直そう。' : `${now.day - t === 1 ? '明日が試験日' : `試験まであと${now.day - t}日。見直しの期間`}。新しい問題より、間違えた問題を先に。`)] : []),
         ...(todo.length ? [] : [el('p', { class: 'allok' }, '✓ 今日までの分は終わり。先に進んでもよい。')]),
         ...group(now.exam === 'koritsu' ? '公立の対策' : `${name(now.exam)}の対策`, main), ...group('公立のために早めに進める分', side),
         ...(next.length ? [fold('この先の予定', `${next.length}件・${md(byDay.at(-1))}まで`, 'next', byDay.map(d => [el('h3', {}, d === t + 1 ? `明日 ${md(d)}` : md(d)),
