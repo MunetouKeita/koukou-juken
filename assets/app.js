@@ -33,7 +33,7 @@ function rich(s) {
 }
 
 async function load(path) {
-  const r = await fetch(`content/${path}.json`);
+  const r = await fetch(`content/${path}.json`, { cache: 'no-cache' });
   if (!r.ok) throw new Error(path);
   return r.json();
 }
