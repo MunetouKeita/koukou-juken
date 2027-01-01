@@ -49,6 +49,14 @@ const count = (id, total) => {
   return { done: v.length, ok: v.filter(x => x.ok).length, ng: v.filter(x => !x.ok).length };
 };
 
+// 解き直して正解しても、間違えた答えが分かるように残す [題, 番号, 答え, 正解か, 日]
+function logAnswer(id, i, q, v, ok) {
+  if (q.type === 'write') return; // 記述は、いちばん新しい答えだけを使う
+  const log = store.get('log', []);
+  log.push([id, i, q.type === 'choice' ? q.choices[v] : v, ok ? 1 : 0, today()]);
+  store.set('log', log.slice(-4000));
+}
+
 // ---- 計画 ----
 const DAY = 864e5;
 const isDate = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
@@ -149,6 +157,7 @@ async function home() {
           el('ul', { class: 'list' }, next.filter(x => x.due === d).map(x => link('quiz.html?q=' + x.id, named(sets.get(x.id)), x.side ? '公立のために早めに進める分' : sets.get(x.id).note, state(sets.get(x.id)))))]))] : [])] : []),
       wrong.length ? el('section', {}, el('h2', {}, '間違えた問題'), fold('間違えた問題を解き直す', `${wrong.reduce((n, s) => n + count(s.id, s.count).ng, 0)}問・${wrong.length}題`, 'wrong',
         el('ul', { class: 'list' }, wrong.map(s => link('quiz.html?only=wrong&q=' + s.id, named(s), null, `${count(s.id, s.count).ng}問`))))) : '',
+      el('h2', {}, '苦手と記録'), el('ul', { class: 'list' }, link('stats.html', '苦手を見る・記録を送る', '分野ごとの正解率と、次にやること', '')),
       el('h2', {}, '試験べつに見る'),
       el('ul', { class: 'list' }, plan.exams.map(e => {
         const its = steps.flatMap(s => s.items).filter(x => belongs(x.id, e.id, plan));
@@ -220,7 +229,7 @@ function notePage(set, plan, sets) {
     : b.list ? el('ul', {}, b.list.map(t => el('li', {}, ...rich(t))))
     : b.fig ? figure(b) : b.cards ? el('div', { class: 'cards' }, b.cards.map(card)) : b.strip ? strip(b.strip)
     : b.links ? el('ul', { class: 'list' }, b.links.map(([t, u, d]) => el('li', {}, el('a', { href: u, target: '_blank', rel: 'noopener noreferrer' }, el('span', {}, el('strong', {}, t), el('small', {}, d))))))
-    : el('table', {}, b.table.map((r, i) => el('tr', {}, r.map(c => el(i ? 'td' : 'th', {}, c)))))),
+    : el('table', { class: b.table[0].length > 4 ? 'k7' : null }, b.table.map((r, i) => el('tr', {}, r.map(c => el(i ? 'td' : 'th', {}, c)))))),
     el('div', { class: 'row' }, btn, el('a', { class: 'btn', href: 'index.html' }, '今日の勉強へ')), el('div', { class: 'nx' }));
   paint();
 }
@@ -239,7 +248,7 @@ async function quiz(id, onlyWrong) {
 
   // 画面の下に、進み具合と「本文を見る」を並べる
   const dock = el('div', { class: 'dock' });
-  const save = (i, v, ok) => { rec = { ...record(id), [i]: { v, ok } }; store.set('set/' + id, rec); drawScore(); };
+  const save = (i, v, ok) => { logAnswer(id, i, set.questions[i], v, ok); rec = { ...record(id), [i]: { v, ok } }; store.set('set/' + id, rec); drawScore(); };
   function drawScore() {
     const c = count(id, total);
     pos.textContent = `${c.done}/${total}問`;
@@ -326,14 +335,73 @@ function question(q, i, old, save) {
   return node;
 }
 
+// ---- 苦手と記録 ----
+async function stats() {
+  const { indexes, sets } = await loadAll();
+  const log = store.get('log', []), used = new Set(log.map(x => x[0]));
+  const mine = [...sets.values()].filter(s => !isNote(s.id) && (Object.keys(record(s.id)).length || used.has(s.id)));
+  const data = await Promise.all(mine.map(s => load(s.id)));
+  const kinds = new Map(indexes.flatMap(x => x.kinds ?? []).map(([k, note, drill]) => [k, { k, note, drill, n: 0, ok: 0, miss: 0 }]));
+  const one = s => String(s ?? '').replace(/\s+/g, ' ').replace(/\|/g, '/').trim();
+  const lines = [], sum = [];
+  let n = 0, good = 0;
+  for (const o of data) {
+    const rec = record(o.id);
+    let d = 0, g = 0;
+    o.questions.forEach((q, i) => {
+      const r = rec[i], tries = log.filter(x => x[0] === o.id && x[1] === i), bad = tries.filter(x => !x[3]);
+      if (!r && !tries.length) return;
+      const now = r ? r.ok : tries.at(-1)[3] === 1, k = kinds.get(q.kind);
+      d++; g += now ? 1 : 0;
+      k.n++; k.ok += now ? 1 : 0;
+      if (!bad.length && now) return;
+      k.miss++;
+      const ans = q.type === 'write' ? [`${one(r?.v?.t)}(書けていない:${q.checks.map((_, j) => j + 1).filter(j => !r?.v?.c?.[j - 1]).join('・')})`]
+        : bad.length ? bad.map(x => one(x[2])) : [one(q.type === 'choice' ? q.choices[r.v] : r.v)];
+      lines.push([o.id, i + 1, now ? '今は○' : '×', ans.length + '回', ans.slice(-5).join(' → ')].join('|'));
+    });
+    n += d; good += g; sum.push(`${o.id}|${g}/${d}/${o.questions.length}`);
+  }
+  const ks = [...kinds.values()].filter(k => k.n).sort((a, b) => b.miss / b.n - a.miss / a.n || b.miss - a.miss);
+  const d = new Date();
+  const text = ['高校入試ノートの記録 ' + [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'), `全体|正解${good}/解いた${n}`,
+    '[分野] 名前|今の正解/解いた数|一度でも間違えた数', ...ks.map(k => `${k.k}|${k.ok}/${k.n}|${k.miss}`),
+    '[題] 正解/解いた数/全部の数', ...sum, '[間違い] 題|番号|今|回数|答え', ...lines, '[終わり]'].join('\n');
+  const msg = el('p', { class: 'sub', role: 'status' });
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); msg.textContent = 'コピーしました。LINEなどにはり付けて送ってください。'; }
+    catch { box.closest('details').open = true; box.select(); msg.textContent = 'コピーできませんでした。下の文を長押しして、全部選んでコピーしてください。'; }
+  };
+  const send = async () => {
+    const file = new File([text], 'kiroku.txt', { type: 'text/plain' });
+    // 長い文はLINEで送れないので、ファイルにする
+    const body = text.length > 9000 && navigator.canShare?.({ files: [file] }) ? { files: [file] } : { text };
+    try { await navigator.share(body); msg.textContent = '共有の画面を閉じました。送れたか確かめてください。'; } catch (e) { if (e.name !== 'AbortError') copy(); }
+  };
+  const box = el('textarea', { rows: '10', readonly: true, 'aria-label': '送る内容' });
+  box.value = text;
+  const pct = k => Math.round((k.n - k.miss) / k.n * 100);
+  document.title = '苦手と記録';
+  app.replaceChildren(el('h1', {}, '苦手と記録'), ...(n ? [
+    el('p', {}, `これまでに${n}問を解いて、今は${good}問が正解。`),
+    el('h2', {}, '分野ごとの結果'), el('p', { class: 'sub' }, '一度も間違えずにできた割合が、低い順。'),
+    ...ks.map(k => el('section', { class: 'kd' }, el('h3', {}, k.k, el('span', {}, `${pct(k)}%`)), bar(k.n - k.miss, k.n, k.k + 'の正解率'),
+      el('p', { class: 'sub' }, `${k.n}問中 ${k.miss}問を間違えた${k.n - k.ok < k.miss ? `(うち${k.miss - (k.n - k.ok)}問は解き直して正解)` : ''}`),
+      k.miss ? el('div', { class: 'row' }, el('a', { class: 'btn', href: 'quiz.html?q=' + k.note }, '解説を読む'), k.drill && el('a', { class: 'btn', href: 'quiz.html?q=' + k.drill }, '練習する')) : '')),
+    el('h2', {}, '記録を送る'), el('p', {}, '間違えた問題と答えを送ると、苦手に合わせた解説や問題を作ってもらえます。ボタンを押すまで、どこにも送られません。'),
+    el('div', { class: 'row' }, navigator.share ? el('button', { type: 'button', class: 'pri', onclick: send }, '記録を送る') : '', el('button', { type: 'button', class: navigator.share ? null : 'pri', onclick: copy }, '記録をコピー')), msg,
+    fold('送る内容を見る', `間違い${lines.length}問`, 'export', box)] : [el('p', {}, 'まだ記録がありません。問題を解くと、分野ごとの結果が出ます。')]),
+    el('div', { class: 'row' }, el('a', { class: 'btn', href: 'index.html' }, '今日の勉強へ')));
+}
+
 // ---- 入口 ----
 const p = new URLSearchParams(location.search);
 const page = document.body.dataset.page;
 const exam = page === 'subject' && p.get('e');
 const arg = exam || (p.get(page === 'subject' ? 's' : 'q') ?? '');
 try {
-  if (page !== 'index' && !PATH.test(arg)) throw new Error('bad path');
-  await (page === 'index' ? home() : exam ? examPage(arg) : page === 'subject' ? subject(arg) : quiz(arg, p.get('only') === 'wrong'));
+  if (page !== 'index' && page !== 'stats' && !PATH.test(arg)) throw new Error('bad path');
+  await (page === 'index' ? home() : page === 'stats' ? stats() : exam ? examPage(arg) : page === 'subject' ? subject(arg) : quiz(arg, p.get('only') === 'wrong'));
 } catch (e) {
   console.error(e);
   app.replaceChildren(el('h1', {}, 'ページを開けませんでした'), el('p', {}, '通信を確認して、もう一度読み込んでください。'), el('a', { class: 'btn', href: 'index.html' }, 'ホームへ'));

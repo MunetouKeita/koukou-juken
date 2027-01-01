@@ -1,6 +1,76 @@
 {
  "title": "国語",
  "summary": "古文・漢文",
+ "kinds": [
+  [
+   "係り結びと活用",
+   "kokugo/note/katsuyo",
+   "kokugo/common/katsuyo"
+  ],
+  [
+   "助動詞・助詞",
+   "kokugo/note/katsuyo",
+   "kokugo/common/jodoshi"
+  ],
+  [
+   "仮名遣い",
+   "kokugo/note/kana",
+   "kokugo/common/kana"
+  ],
+  [
+   "古語の意味",
+   "kokugo/note/e-kogo",
+   "kokugo/common/kogo2"
+  ],
+  [
+   "敬語",
+   "kokugo/note/keigo",
+   "kokugo/common/keigo"
+  ],
+  [
+   "主語",
+   "kokugo/note/yomikata"
+  ],
+  [
+   "内容の読み取り",
+   "kokugo/note/yomikata"
+  ],
+  [
+   "記述",
+   "kokugo/note/kijutsu",
+   "kokugo/common/tanbun"
+  ],
+  [
+   "文学史",
+   "kokugo/note/nenpyo",
+   "kokugo/common/bungakushi"
+  ],
+  [
+   "古典の常識",
+   "kokugo/note/nenpyo",
+   "kokugo/common/joshiki"
+  ],
+  [
+   "返り点・書き下し",
+   "kokugo/note/kanbun",
+   "kokugo/koritsu/kanbun-kihon"
+  ],
+  [
+   "漢文の句形と語",
+   "kokugo/note/kanbun",
+   "kokugo/koritsu/kanbun-kukei"
+  ],
+  [
+   "故事成語",
+   "kokugo/note/e-koji",
+   "kokugo/koritsu/kanbun-koji"
+  ],
+  [
+   "漢詩・論語",
+   "kokugo/note/kanbun",
+   "kokugo/koritsu/kanbun-15"
+  ]
+ ],
  "sections": [
   {
    "title": "解説 読み方・書き方",
@@ -34,6 +104,12 @@
      "id": "kokugo/note/kakomon",
      "title": "公立の過去問ガイド",
      "note": "広島県の公式ページへのリンクと傾向",
+     "count": 1
+    },
+    {
+     "id": "kokugo/note/katsuyo",
+     "title": "係り結びの変え方と活用表",
+     "note": "「ける・けれ」以外の変形も",
      "count": 1
     },
     {
@@ -125,6 +201,12 @@
      "title": "短くまとめる練習",
      "note": "十字以内で答える",
      "count": 8
+    },
+    {
+     "id": "kokugo/common/katsuyo",
+     "title": "係り結び 形を変える練習",
+     "note": "「ける・けれ」以外の形も作れるように",
+     "count": 40
     }
    ]
   },
